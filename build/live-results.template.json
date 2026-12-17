@@ -1,0 +1,14 @@
+{
+  "_comment": "Fill after live rounds. fill_article.py refuses to emit a final article while any value is null or any [LIVE]/[SCREENSHOT] slot remains.",
+  "rounds": null,
+  "round_table_md": null,
+  "heatmap_md": null,
+  "autopsy_md": null,
+  "open_round": null,
+  "attacker_tokens_per_bypass": null,
+  "bonus_md": null,
+  "demo_md": null,
+  "repo_url": null,
+  "screenshot1_url": null,
+  "screenshot2_url": null
+}
