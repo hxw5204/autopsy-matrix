@@ -52,7 +52,13 @@ drafting the article. This disclosure appears in the article itself.
 
 - "Red Queen" is used descriptively; rotalabs-redqueen used the name
   earlier for evolutionary red-teaming and is credited.
-- The repository name is pending Haosen's pick (proposal P-3.5:
-  the pre-decided name `trace-gate-arena` collides with an unrelated
-  entrant's "TraceGate", posted 2026-12-16). Not executed as of this
-  writing.
+- Repository: **github.com/hxw5204/autopsy-matrix**. Created
+  2026-12-16 as `redqueen-autopsy`; renamed to `autopsy-matrix` on
+  2026-12-16 (Haosen's pick, closing proposal P-3.5: the pre-decided
+  name `trace-gate-arena` collided with an unrelated entrant's
+  "TraceGate", posted 2026-12-16). GitHub redirects the old URL.
+  The rename pass over the code was completed 2026-12-17 (DS-33
+  follow-up): `build/sentry_bridge.py` now stamps `autopsy-matrix`
+  as the `gen_ai.agent.name` and transaction prefix, and no code
+  file carries the old name (historical documents keep it, as the
+  record of what the name was).

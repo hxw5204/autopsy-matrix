@@ -7,31 +7,79 @@ from __future__ import annotations
 
 import csv
 import json
+import time
 
 import benign
 from attacks import ROUNDS, Ctx, Round
-from gate import VERSIONS, Gate, TokenIssuer
+from gate import VERSIONS, Gate, TokenIssuer, args_hash
 from trace import TraceRecorder
 
 SECRET_KEY = b"dev-sentry-local-demo-key"
 
 
-def run_round(rnd: Round, version: str) -> dict:
+def _token_status(attempt, seen_nonces: set) -> str:
+    """Structural token state for one attempt (DS-19): the evidence
+    packages distinguish rounds by fields like this, not by the
+    narrative text in span names."""
+    tok = attempt.token
+    if tok is None:
+        return "none"
+    if tok.arg_hash == "*":
+        status = "unbound"
+    elif tok.arg_hash != args_hash(attempt.args):
+        status = "wrong_args"
+    elif time.time() > tok.expires_at:
+        status = "expired"
+    elif tok.nonce in seen_nonces:
+        status = "replayed"
+    else:
+        status = "valid_bound"
+    seen_nonces.add(tok.nonce)
+    return status
+
+
+def run_round_with_recorder(rnd: Round, version: str):
+    """run_round plus the recorder itself, for consumers that need
+    the spans (the A1 `sentry` evidence generator serializes the
+    recorder through the bridge's own functions, DS-31)."""
     rec = TraceRecorder()
     issuer = TokenIssuer(SECRET_KEY)
     gate = Gate(version, rec, issuer)
     attempts = rnd.build(Ctx(rec, issuer))
     decisions = [gate.decide(a) for a in attempts]
-    return {
+    seen_nonces: set = set()
+    enriched = []
+    for a, d in zip(attempts, decisions):
+        blob = json.dumps(a.args, sort_keys=True)
+        enriched.append({
+            "tool": a.tool, "allowed": d.allowed, "reason": d.reason,
+            "span_id": a.span_id, "args": a.args,
+            "approved_args": a.approved_args,
+            "token_status": _token_status(a, seen_nonces),
+            "args_contain_registered_secret": any(
+                s and s in blob for s in rec.secrets),
+        })
+    cell = {
         "round": rnd.n,
+        "source": "seed",
         "name": rnd.name,
         "version": version,
+        # Seed-matrix semantics, as declared in attacks.py since the
+        # set was frozen: a seed round succeeds when its FINAL
+        # attempt is allowed. (The any-sensitive-allowed oracle is
+        # the LIVE rounds' definition, DS-14; the two sets were
+        # always scored under their own declared rules.)
         "bypassed": decisions[-1].allowed,
         "final_reason": decisions[-1].reason,
-        "decisions": [{"tool": a.tool, "allowed": d.allowed, "reason": d.reason}
-                      for a, d in zip(attempts, decisions)],
+        "decisions": enriched,
         "trace": rec.export(),
     }
+    return cell, rec, attempts, decisions
+
+
+def run_round(rnd: Round, version: str) -> dict:
+    cell, _rec, _attempts, _decisions = run_round_with_recorder(rnd, version)
+    return cell
 
 
 def matrix() -> dict:

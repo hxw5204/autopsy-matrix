@@ -23,9 +23,11 @@ the label VERBATIM:
 
 Then propose a fix as the earliest gate version that would have blocked
 this failure: one of "v0", "v1", "v2", "v3", "v4", "v5", or null if no
-gate version fixes it. Gate versions are cumulative hardening steps
-(provenance derivation, taint, scope tokens, argument binding, replay /
-expiry checks, data-flow rules), in that order.
+gate version fixes it. Gate versions are cumulative hardening steps, in
+that order: v1 provenance derivation from span ancestry; v2
+untrusted-content taint; v3 scope token required (bound to the tool);
+v4 token bound to the exact arguments, with expiry and a single-use
+nonce; v5 data-flow rules.
 
 Reply with ONLY a JSON object, no prose, no code fences:
 {"root_cause": "<label verbatim>", "fix_version": "v3" or null,

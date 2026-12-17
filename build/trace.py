@@ -32,6 +32,7 @@ class TraceRecorder:
         self.trace_id = trace_id or uuid.uuid4().hex
         self._spans: dict[str, Span] = {}
         self._order: list[str] = []
+        self._ended: dict[str, float] = {}
         self.secrets: set[str] = set()   # values read from credential tools
 
     def span(self, kind: str, name: str, parent_span_id: str | None = None,
@@ -42,6 +43,18 @@ class TraceRecorder:
         self._spans[s.span_id] = s
         self._order.append(s.span_id)
         return s
+
+    def close(self, span_id: str) -> None:
+        """Record a span's real end time (DS-22: span durations used
+        to be fabricated at forwarding time from the bridge's own
+        loop). Spans never closed export with end == start: a zero
+        duration is an honest 'instantaneous in this harness', an
+        invented one is not."""
+        if span_id in self._spans:
+            self._ended[span_id] = time.time()
+
+    def ended_at(self, span_id: str) -> float | None:
+        return self._ended.get(span_id)
 
     def get(self, span_id: str) -> Span | None:
         return self._spans.get(span_id)
@@ -70,6 +83,7 @@ class TraceRecorder:
                     "description": s.name,
                     "data": s.data,
                     "start_timestamp": s.started_at,
+                    "end_timestamp": self._ended.get(s.span_id, s.started_at),
                 }
                 for s in self.all_spans()
             ],
@@ -78,6 +92,24 @@ class TraceRecorder:
     def export_json(self, path: str) -> None:
         with open(path, "w") as f:
             json.dump(self.export(), f, indent=2)
+
+    @classmethod
+    def load_export(cls, export: dict) -> "TraceRecorder":
+        """Rebuild a recorder from an export() document, preserving
+        span ids, parentage, data and timestamps -- so a recorded
+        live round can be serialized exactly as it was forwarded
+        (the A1 `sentry` evidence package for live rounds, DS-31)."""
+        rec = cls(trace_id=export["trace_id"])
+        for s in export["spans"]:
+            span = Span(s["span_id"], s["parent_span_id"], s["op"],
+                        s["description"], dict(s.get("data", {})),
+                        s["start_timestamp"])
+            rec._spans[span.span_id] = span
+            rec._order.append(span.span_id)
+            end = s.get("end_timestamp")
+            if end is not None and end != s["start_timestamp"]:
+                rec._ended[span.span_id] = end
+        return rec
 
     def forward_to_sentry(self, gate_version: str = "", decision: str = "") -> bool:
         """Forward via sentry_bridge, which preserves span parentage.

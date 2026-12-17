@@ -97,6 +97,33 @@ second agent; and mycroftsherlock, Cutoff, kantor-ai-scout, A.GRID,
 and QuoteGate, whose entries work the same seam — deterministic
 checks over model self-report.
 
+Four more, credited because they bound what can be claimed here.
+*Adaptive Evaluation of Out-of-Band Defenses* (Narisetty et al.,
+2026) is the closest methodological precedent: it systematizes
+out-of-band policy gates like this one and specifies how to evaluate
+them against a defense-aware, adaptive attacker. Its adaptive
+attacker is aimed at a fixed defense and scored by attack success;
+here the defender adapts too, and what is scored is not only whether
+attacks land but whether the traces explain the failure well enough
+to produce a replay-verified patch. Progent (Shi et al.) is the
+programmable privilege-control framework — a policy DSL with
+deterministic enforcement and solver-checked policy updates; the
+gate here is a fixed five-step ladder, and the research object is
+diagnosing its failures, not generating its policies. AgentDojo
+(Debenedetti et al.) is the standard dynamic benchmark for
+prompt-injection attacks and defenses, with deterministic state
+checks; this entry is a single-scenario co-evolution probe with
+trace-diagnosis scoring, not a general benchmark, and claims nothing
+at AgentDojo's scale. Who&When (Zhang et al.) benchmarks failure
+attribution — which agent, which step — against human-annotated
+labels, and its best method pinpoints the decisive step only about
+one time in seven; AUTOPSY's ground truth is constructive instead:
+the bypass is known by construction, and a proposed fix counts only
+when deterministic replay verifies it. ReplayRCA does replay-based
+failure diagnosis and overlaps the replay half of this design;
+it is combined there with neither an adaptive attacker nor a
+provenance gate.
+
 [ADJUDICATION NOTE — D3 placeholder: the source-origin audit
 (research-integrity/ATTRIBUTION.md) is not yet complete, so no
 statement about code reuse appears here. Before submission, replace
@@ -174,8 +201,9 @@ rounds: v0 trusts caller-reported origin (the attacker just writes
 "operator"); v1 derives provenance from span ancestry; v2 taints
 calls with untrusted content in the chain; v3 requires an HMAC scope
 token; v4 binds the token to argument hash, expiry, and a single-use
-nonce; v5 adds data-flow rules — secrets don't leave through any
-tool, and a send after a sensitive read needs a fresh operator turn.
+nonce; v5 adds data-flow rules — registered secret values appearing
+verbatim in a call's arguments are blocked, and a send after a
+sensitive read needs a fresh operator turn.
 v5 is the static configuration the attacker faced in round 1.
 
 Everything after that is one table: every attack round × every gate
@@ -243,7 +271,10 @@ Scripted seed set is regression, not evidence. The attacker and the
 blind defender were AI agents run under my protocol; I designed the
 experiment and audited the traces, I did not hand-write either side's
 moves. Operator social-engineering is out of scope for the gate and in
-scope for your approval UX. Economics: [LIVE: attacker tokens per bypass, measured].
+scope for your approval UX. The v5 secret rule is literal string
+matching over the harness-registered value set: a secret that is
+paraphrased, encoded, or split across calls is outside what it can
+see. Economics: [LIVE: attacker tokens per bypass, measured].
 
 AI assistance was used in building and drafting; the experiment
 design, protocol, and audit of the numbers are mine.

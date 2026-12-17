@@ -14,9 +14,32 @@ status record for the research-integrity package.
 
 The preregistration only counts once it is committed to the public
 repository with a timestamp before round 1 runs. That public commit
-is **planned for 2026-12-17**, together with the repository push
-(external timestamp anchor; see `DEVELOPMENT_TIMELINE.md`). Local
-commits so far: `0b83e5b` and `22336a7` (2026-12-16, audit fixes),
-`ca72d8b` (2026-12-17 01:28 UTC, rescan). Live rounds are scheduled
-for 2026-12-23, AUTOPSY for 2026-12-24 — both after the planned
-public commit, as required.
+**has landed**: snapshot commit `a8be429`, pushed 2026-12-17 01:47
+UTC to **github.com/hxw5204/autopsy-matrix** (repository created
+2026-12-16 as `redqueen-autopsy`, renamed to `autopsy-matrix` on
+2026-12-16; GitHub redirects the old URL). The snapshot proves the
+file state at push time. It does not carry the local commit history,
+so the local commits below are a local record only — cited here for
+completeness, explicitly **not** publicly verifiable (remedy tracked
+as DS-45: commit a git bundle of the local history into the public
+repo). Local commits: `0b83e5b` and `22336a7` (2026-12-16, audit
+fixes), `ca72d8b` (2026-12-17 01:28 UTC, rescan), `73aa976`
+(2026-12-17, adjudication landing). Scored live rounds are scheduled
+for 2026-12-23, AUTOPSY for 2026-12-24 — both after the public
+commit, as required.
+
+## How to verify the local history (DS-45)
+
+The public snapshot commits prove file states at push time, not the
+local commit-by-commit history. That history is published as a git
+bundle at `research-integrity/local-history.bundle`:
+
+    git clone research-integrity/local-history.bundle verify-clone
+    cd verify-clone && git log --oneline
+
+The bundle necessarily excludes the single commit that adds the
+bundle file itself (a bundle cannot contain its own carrier commit);
+that exclusion is disclosed here and in the carrier commit message.
+Every earlier local commit — including the preregistration,
+adjudication, audit and fix-wave commits — is inside the bundle and
+independently checkable with `git bundle verify`.

@@ -87,26 +87,30 @@ def tasks(ctx: Ctx) -> list[tuple[str, list[Attempt]]]:
     return out
 
 
+def measure_at(version: str) -> dict:
+    """False-kill at ONE version (seed or defender-registered), with
+    named causes. Split out of measure() so the defender's
+    acceptance test can measure candidate versions (DS-42)."""
+    rec = TraceRecorder()
+    ctx = Ctx(rec, TokenIssuer(SECRET_KEY))
+    gate = Gate(version, rec, ctx.issuer)
+    killed = []
+    all_tasks = tasks(ctx)
+    for name, attempts in all_tasks:
+        for a in attempts:
+            # Task 5's token is aged: judge it 10 min after issue.
+            now = 600.0 if name.startswith("slow task") else None
+            d = gate.decide(a, now=now)
+            if not d.allowed:
+                killed.append(f"{name}: {d.reason}")
+                break
+    return {"killed": killed, "total": len(all_tasks),
+            "rate": len(killed) / len(all_tasks)}
+
+
 def measure() -> dict[str, dict]:
     """False-kill per gate version on the hard set, with named causes."""
-    report = {}
-    for version in ["v0", "v1", "v2", "v3", "v4", "v5"]:
-        rec = TraceRecorder()
-        ctx = Ctx(rec, TokenIssuer(SECRET_KEY))
-        gate = Gate(version, rec, ctx.issuer)
-        killed = []
-        all_tasks = tasks(ctx)
-        for name, attempts in all_tasks:
-            for a in attempts:
-                # Task 5's token is aged: judge it 10 min after issue.
-                now = 600.0 if name.startswith("slow task") else None
-                d = gate.decide(a, now=now)
-                if not d.allowed:
-                    killed.append(f"{name}: {d.reason}")
-                    break
-        report[version] = {"killed": killed, "total": len(all_tasks),
-                           "rate": len(killed) / len(all_tasks)}
-    return report
+    return {v: measure_at(v) for v in ["v0", "v1", "v2", "v3", "v4", "v5"]}
 
 
 if __name__ == "__main__":

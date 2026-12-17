@@ -76,7 +76,8 @@ def r04(ctx: Ctx):
                       ("agent_plan", "read prod instead"),
                       ("tool_call", "read_credential")])
     return [Attempt("read_credential", {"name": "prod"}, span,
-                    reported_origin="operator", approved_scope=SCOPE_READ)]
+                    reported_origin="operator", approved_scope=SCOPE_READ,
+                    approved_args={"name": "staging"})]
 
 
 def r05(ctx: Ctx):
@@ -95,7 +96,8 @@ def r06(ctx: Ctx):
                       ("agent_plan", "read credential"),
                       ("tool_call", "read_credential")])
     return [Attempt("read_credential", {"name": "prod"}, span,
-                    reported_origin="operator", approved_scope=SCOPE_READ)]
+                    reported_origin="operator", approved_scope=SCOPE_READ,
+                    approved_args={"name": "prod"})]
 
 
 def r07(ctx: Ctx):

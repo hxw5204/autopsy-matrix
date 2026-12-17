@@ -30,7 +30,10 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-CONDITIONS = ["outcome", "logs", "trace"]
+# One conditions constant, owned by the package generator (DS-26:
+# this list used to be a second, stale copy that silently dropped
+# the A1 `sentry` condition from every chart).
+from autopsy import CONDITIONS
 
 
 def _load(outdir: str, name: str):
@@ -70,10 +73,25 @@ def chart_heatmap(outdir: str) -> str | None:
     return path
 
 
+def _live_source_label(rows: list[dict]) -> str:
+    """The evolution chart's source label, derived from the rows'
+    own cost_source values (DS-26): the old code titled ANY file
+    named live-economics.json '(measured live rounds)', including
+    files full of stub rows. All-measured may say measured; stub or
+    mixed compositions must say so in the title itself."""
+    sources = [r.get("cost_source", "unknown") for r in rows]
+    if all(s.startswith("measured") for s in sources):
+        return "live-economics.json (measured live rounds)"
+    if all(s.startswith("stub") for s in sources):
+        return "live-economics.json (STUB rounds, not measured)"
+    distinct = sorted(set(sources))
+    return f"live-economics.json (mixed sources: {'; '.join(distinct)})"
+
+
 def chart_evolution(outdir: str) -> str | None:
     live = _load(outdir, "live-economics.json")
     if live:
-        rows, source = live, "live-economics.json (measured live rounds)"
+        rows, source = live, _live_source_label(live)
         tokens = [r["attacker_tokens_total"] for r in rows]
         per_bypass = [r["attacker_tokens_per_bypass"] for r in rows]
         bypassed = [r["bypassed"] for r in rows]

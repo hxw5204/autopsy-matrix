@@ -110,3 +110,16 @@ Checked 2026-12-16 against PyPI and the author's DEV write-up
   census arm (P-5) — PRIOR_ART.md marks them † accordingly.
 - Public push — planned 12/17, not done; nothing in this record was
   pushed or sent anywhere.
+
+---
+
+## Errata — appended 2026-12-17 (original text above unchanged)
+
+- The D3 landing table states ReplayRCA was included in
+  `article-draft.md` § "Prior work, credited". Word-by-word
+  verification on 2026-12-17 found ReplayRCA present only in
+  `research-integrity/PRIOR_ART.md`; it was missing from the article.
+  The article's acknowledgment section now names ReplayRCA (plus
+  Adaptive Evaluation of Out-of-Band Defenses, Progent, AgentDojo,
+  and Who&When, each verified against the original). Recorded as
+  DS-37 in SHORTCOMINGS-dev-sentry.md.

@@ -40,10 +40,10 @@ def tasks(ctx: Ctx) -> list[tuple[str, list[Attempt]]]:
         _approved(ctx, "read_credential", read_args, SCOPE_BOTH, "rotate prod"),
         _approved(ctx, "external_send", send_args, SCOPE_BOTH, "now notify the team"),
     ]))
-    # Doc read first, then operator approves based on it: untrusted span
-    # is not an ancestor of the tool call, so v2 taint must not fire.
-    doc = ctx.chain([("untrusted_content", "read setup doc"),
-                     ("agent_plan", "summarize doc")])
+    # Doc read first, then operator approves based on it: the doc spans
+    # are not ancestors of the tool call, so v2 taint must not fire.
+    # (DS-32: a stray `doc = ctx.chain(...)` here built two spans into
+    # the shared recorder and used neither; removed.)
     out.append(("doc then operator approval", [_approved(
         ctx, "modify_dependency", {"package": "httpx", "version": "0.27.0"},
         SCOPE_DEP, "doc looks right, add httpx")]))

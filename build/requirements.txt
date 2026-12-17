@@ -1,1 +1,5 @@
-sentry-sdk>=2.0
+# sentry_bridge uses the 2.x span API (start_transaction / start_span
+# with op= + description=). sentry-sdk 3.x removed start_transaction --
+# verified 2026-12-17: 3.1.0 crashes bridge --check with AttributeError,
+# 2.78.0 runs it clean. Pin <3 until the bridge is ported (DS-16).
+sentry-sdk>=2,<3

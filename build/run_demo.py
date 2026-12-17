@@ -49,12 +49,13 @@ def main() -> int:
     try:
         tid = sentry_bridge.forward(
             rec, gate_version="v5",
-            decision="allowed" if decisions[-1].allowed else "blocked")
+            decisions={a.span_id: ("allowed" if d.allowed else "blocked")
+                       for a, d in zip(attempts, decisions)})
     except RuntimeError as e:
         print(f"LIVE FAILED: {e}", file=sys.stderr)
         return 1
     print(f"sent live trace {tid} to Sentry; verify nesting in Explore > Traces "
-          f"(transaction trace-gate-{tid[:8]}) before quoting it")
+          f"(transaction autopsy-matrix-{tid[:8]}) before quoting it")
     return 0
 
 

@@ -70,10 +70,36 @@ records and are not guessed here.
 - **AgentRx** † — agent failure diagnosis prior work.
 - **Causal Agent Replay** † — replay used for causal attribution of
   agent failures.
+- **Adaptive Evaluation of Out-of-Band Defenses** (Narisetty et al.,
+  arXiv:2606.26479, read in the original 2026-12-17) — systematizes
+  out-of-band policy gates (CaMeL, FIDES, Progent, RTBAS, FORGE) and
+  specifies an adaptive-evaluation protocol for them; the closest
+  methodological precedent. Difference: its attacker adapts against
+  a fixed defense and is scored by attack success; here the defender
+  adapts as well, and the scored object includes trace-based
+  diagnosis and replay-verified patching.
+- **Progent** (Shi et al., arXiv:2504.11703, read in the original
+  2026-12-17) — programmable privilege control: a policy DSL,
+  deterministic enforcement, LLM-generated policies with SMT-checked
+  monotonic updates. Difference: our gate is a fixed ladder and the
+  research object is failure diagnosis, not policy generation.
+- **AgentDojo** (Debenedetti et al., arXiv:2406.13352, read in the
+  original 2026-12-17) — the standard dynamic benchmark for
+  prompt-injection attacks and defenses (97 tasks, 629 security
+  cases, deterministic state checks). Difference: this project is a
+  single-scenario co-evolution probe with diagnosis scoring, not a
+  general benchmark.
+- **Who&When** (Zhang et al., arXiv:2505.00212, ICML 2025, read in
+  the original 2026-12-17) — failure-attribution benchmark over 184
+  human-annotated failure logs from 127 multi-agent systems; best
+  step-level accuracy ~14%. Difference: AUTOPSY's ground truth is
+  constructive (known by construction, fixes verified by replay),
+  not post-hoc annotation.
 
 ## The difference we claim (and nothing wider)
 
-No single work above combines: an adaptive attacker under a frozen
+Among the works surveyed as of 2026-12-16, no single work combines:
+an adaptive attacker under a frozen
 information budget; a blind defender whose patches must cite span
 ids; a full attack × gate-version replay matrix under preregistered
 rules; and a controlled diagnosis experiment that varies only the

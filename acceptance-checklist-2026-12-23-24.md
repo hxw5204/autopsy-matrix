@@ -26,6 +26,11 @@ D6, D10, and the DS register.
   every cell present, n per cell, intervals reported; later defenses
   re-tested against all earlier attacks (amendment A2 acceptance
   data). This grid is also the D6 wording evidence (see below).
+- [ ] **Hard-benign non-regression at every accepted patch (DS-42).**
+  Each defender candidate's hard benign false-kill rate is <= its
+  base version's, measured by the acceptance code, not by eye; the
+  per-patch numbers are in the defender snapshot records.
+  Evidence: defender-versions.json checks block.
 - [ ] **AUTOPSY per-package accuracy + disagreements published.**
   All four conditions (outcome / logs / trace / sentry) scored by the
   frozen mechanical scorer against known root causes (the seed
